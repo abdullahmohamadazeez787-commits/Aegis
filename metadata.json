@@ -1,0 +1,6 @@
+{
+  "name": "IRaQ Cloud",
+  "description": "IRaQ Cloud — Unified cloud hosting, VPS, game servers, Discord & Telegram bot maker, developer tools, and account portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

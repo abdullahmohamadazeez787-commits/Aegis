@@ -1,0 +1,334 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'abdullahmohamadazeez787@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserCloudProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'lastWorkspaceSection',
+          'lastWorkspaceLabel',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string
+        && data.email.size() > 0
+        && data.email.size() <= 256
+        && data.displayName is string
+        && data.displayName.size() > 0
+        && data.displayName.size() <= 80
+        && (!('lastWorkspaceSection' in data) || (data.lastWorkspaceSection is string && data.lastWorkspaceSection.size() <= 40))
+        && (!('lastWorkspaceLabel' in data) || (data.lastWorkspaceLabel is string && data.lastWorkspaceLabel.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudBotBackup(data, userId, botDocId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'botId',
+          'name',
+          'platform',
+          'templateId',
+          'templateName',
+          'prefix',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'botId',
+          'name',
+          'platform',
+          'templateId',
+          'templateName',
+          'prefix',
+          'activityText',
+          'status',
+          'modulesEnabled',
+          'configMap',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.botId)
+        && data.botId == botDocId
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 60
+        && data.platform in ['discord', 'telegram']
+        && data.templateId is string
+        && data.templateId.size() > 0
+        && data.templateId.size() <= 64
+        && data.templateName is string
+        && data.templateName.size() > 0
+        && data.templateName.size() <= 80
+        && data.prefix is string
+        && data.prefix.size() > 0
+        && data.prefix.size() <= 8
+        && (!('activityText' in data) || (data.activityText is string && data.activityText.size() <= 80))
+        && data.status in ['running', 'stopped', 'sleeping']
+        && (!('modulesEnabled' in data) || (
+          data.modulesEnabled is list
+          && data.modulesEnabled.size() <= 40
+          && (data.modulesEnabled.size() == 0 || (data.modulesEnabled[0] is string && data.modulesEnabled[0].size() <= 64))
+        ))
+        && (!('configMap' in data) || (data.configMap is map && data.configMap.size() <= 20))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudServiceBackup(data, userId, serviceDocId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'serviceId',
+          'name',
+          'planName',
+          'region',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'serviceId',
+          'name',
+          'planName',
+          'region',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.serviceId)
+        && data.serviceId == serviceDocId
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 80
+        && data.planName is string
+        && data.planName.size() > 0
+        && data.planName.size() <= 60
+        && data.region is string
+        && data.region.size() > 0
+        && data.region.size() <= 40
+        && data.status in ['running', 'stopped', 'sleeping']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEncryptedTokenBackup(data, userId, tokenDocId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'tokenDocId',
+          'label',
+          'tokenType',
+          'discordId',
+          'username',
+          'tokenMasked',
+          'source',
+          'encryptedToken',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'tokenDocId',
+          'label',
+          'tokenType',
+          'discordId',
+          'username',
+          'globalName',
+          'avatarUrl',
+          'tokenMasked',
+          'source',
+          'linkedBotId',
+          'encryptedToken',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && isValidId(data.tokenDocId)
+        && data.tokenDocId == tokenDocId
+        && data.label is string
+        && data.label.size() > 0
+        && data.label.size() <= 60
+        && data.tokenType in ['bot', 'user']
+        && data.discordId is string
+        && data.discordId.size() <= 64
+        && data.username is string
+        && data.username.size() > 0
+        && data.username.size() <= 80
+        && (!('globalName' in data) || (data.globalName is string && data.globalName.size() <= 80))
+        && (!('avatarUrl' in data) || (data.avatarUrl is string && data.avatarUrl.size() <= 300))
+        && data.tokenMasked is string
+        && data.tokenMasked.size() <= 60
+        && data.source in ['vault', 'bot-maker']
+        && (!('linkedBotId' in data) || (data.linkedBotId is string && data.linkedBotId.size() <= 80))
+        && data.encryptedToken is string
+        && data.encryptedToken.size() >= 16
+        && data.encryptedToken.size() <= 1024
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserCloudProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserCloudProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'lastWorkspaceSection',
+          'lastWorkspaceLabel',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /bots/{botDocId} {
+        allow get: if isValidId(userId) && isValidId(botDocId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(botDocId)
+          && (isOwner(userId) || isAdmin())
+          && isValidCloudBotBackup(incoming(), userId, botDocId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(botDocId)
+          && isValidCloudBotBackup(incoming(), userId, botDocId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().ownerId == existing().ownerId
+          && incoming().botId == existing().botId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'platform',
+            'templateId',
+            'templateName',
+            'prefix',
+            'activityText',
+            'status',
+            'modulesEnabled',
+            'configMap',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(botDocId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /services/{serviceDocId} {
+        allow get: if isValidId(userId) && isValidId(serviceDocId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(serviceDocId)
+          && (isOwner(userId) || isAdmin())
+          && isValidCloudServiceBackup(incoming(), userId, serviceDocId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(serviceDocId)
+          && isValidCloudServiceBackup(incoming(), userId, serviceDocId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().ownerId == existing().ownerId
+          && incoming().serviceId == existing().serviceId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'planName',
+            'region',
+            'status',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(serviceDocId) && (isOwner(userId) || isAdmin());
+      }
+
+      match /tokens/{tokenDocId} {
+        allow get: if isValidId(userId) && isValidId(tokenDocId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.ownerId == userId;
+        allow create: if isValidId(userId)
+          && isValidId(tokenDocId)
+          && (isOwner(userId) || isAdmin())
+          && isValidEncryptedTokenBackup(incoming(), userId, tokenDocId)
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(tokenDocId)
+          && isValidEncryptedTokenBackup(incoming(), userId, tokenDocId)
+          && (isOwner(userId) || isAdmin())
+          && incoming().ownerId == existing().ownerId
+          && incoming().tokenDocId == existing().tokenDocId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'label',
+            'tokenType',
+            'discordId',
+            'username',
+            'globalName',
+            'avatarUrl',
+            'tokenMasked',
+            'source',
+            'linkedBotId',
+            'encryptedToken',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(tokenDocId) && (isOwner(userId) || isAdmin());
+      }
+    }
+  }
+}

@@ -1,11 +1,22 @@
-<div align="center">
+# ايجيس
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+## التشغيل محلياً
 
-  <h1>Built with AI Studio</h2>
+1. ثبّت المتطلبات:
+```bash
+npm install
+```
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+2. أنشئ ملف `.env` انطلاقاً من `.env.example` وأضف متغيرات البيئة المطلوبة (مثل `DISCORD_CLIENT_ID` و`DISCORD_CLIENT_SECRET` و`SESSION_SECRET` إن لزم).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+3. شغّل المشروع في وضع التطوير:
+```bash
+npm run dev
+```
+سيعمل الموقع على: `http://localhost:3000`
 
-</div>
+4. للبناء والتشغيل الإنتاجي:
+```bash
+npm run build
+npm start
+```

@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "UserCloudProfile": {
+      "title": "UserCloudProfile",
+      "description": "Cloud profile and last workspace state for a signed-in IRaQ Cloud user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "lastWorkspaceSection": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastWorkspaceLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "CloudBotBackup": {
+      "title": "CloudBotBackup",
+      "description": "Persisted bot configuration backup owned by a user (excludes raw credentials).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "botId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["discord", "telegram"]
+        },
+        "templateId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "templateName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "prefix": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "activityText": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["running", "stopped", "sleeping"]
+        },
+        "modulesEnabled": {
+          "type": "array",
+          "description": "Bounded list of up to 40 enabled bot modules."
+        },
+        "configMap": {
+          "type": "object",
+          "description": "Native map holding bot configs (commands, shortcuts, autoline, games, and server-side AES-256-GCM encryptedToken ciphertext only)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "botId",
+        "name",
+        "platform",
+        "templateId",
+        "templateName",
+        "prefix",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudServiceBackup": {
+      "title": "CloudServiceBackup",
+      "description": "Persisted hosting service metadata owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "planName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["running", "stopped", "sleeping"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "serviceId",
+        "name",
+        "planName",
+        "region",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EncryptedTokenBackup": {
+      "title": "EncryptedTokenBackup",
+      "description": "Permanent cloud backup of a user's bot or Discord account token stored strictly as server-side AES-256-GCM ciphertext.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tokenDocId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "tokenType": {
+          "type": "string",
+          "enum": ["bot", "user"]
+        },
+        "discordId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "globalName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "tokenMasked": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "source": {
+          "type": "string",
+          "enum": ["vault", "bot-maker"]
+        },
+        "linkedBotId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "encryptedToken": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "tokenDocId",
+        "label",
+        "tokenType",
+        "discordId",
+        "username",
+        "tokenMasked",
+        "source",
+        "encryptedToken",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserCloudProfile" },
+      "description": "Private user cloud profile and workspace state."
+    },
+    "/users/{userId}/bots/{botDocId}": {
+      "schema": { "$ref": "#/entities/CloudBotBackup" },
+      "description": "User-owned cloud backups of bot configurations."
+    },
+    "/users/{userId}/services/{serviceDocId}": {
+      "schema": { "$ref": "#/entities/CloudServiceBackup" },
+      "description": "User-owned cloud backups of hosting service metadata."
+    },
+    "/users/{userId}/tokens/{tokenDocId}": {
+      "schema": { "$ref": "#/entities/EncryptedTokenBackup" },
+      "description": "User-owned encrypted backups of Discord bot and account tokens (ciphertext only)."
+    }
+  }
+}

@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --bg-canvas: #faf6f7;
+    --bg-soft: #f3eaec;
+    --bg-surface: #ffffff;
+    --border-hairline: #e4d2d6;
+    --border-strong: rgba(127, 29, 29, 0.24);
+    --text-primary: #1a0c10;
+    --text-muted: #6e4f58;
+    --brand-accent: #b91c1c;
+    --brand-hover: #dc2626;
+  }
+
+  .dark {
+    --bg-canvas: #0b0608;
+    --bg-soft: #13090c;
+    --bg-surface: #190d12;
+    --border-hairline: #341922;
+    --border-strong: rgba(248, 113, 113, 0.24);
+    --text-primary: #f7eef0;
+    --text-muted: #b898a2;
+    --brand-accent: #dc2626;
+    --brand-hover: #ef4444;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", "Noto Sans Arabic", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(circle at 18% 0%, rgba(185, 28, 28, 0.08), transparent 42%);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes winterFall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(18px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+.snowflake-particle {
+  position: fixed;
+  top: -8vh;
+  pointer-events: none;
+  color: rgba(255, 232, 235, 0.78);
+  text-shadow: 0 0 8px rgba(220, 38, 38, 0.35);
+  animation-name: winterFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake-particle {
+    display: none;
+  }
+}
+
+.frost-tile {
+  position: relative;
+  border: 1px solid rgba(248, 113, 113, 0.3);
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.36) 0%, rgba(28, 11, 16, 0.9) 100%);
+  box-shadow: inset 0 1px 0 rgba(254, 226, 226, 0.25), 0 6px 16px rgba(10, 4, 6, 0.45);
+}
+
+.frost-tile:hover {
+  border-color: rgba(252, 165, 165, 0.6);
+  transform: translateY(-1px);
+}
+
